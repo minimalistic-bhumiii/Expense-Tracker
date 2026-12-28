@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block shell %}
+<section class="menu-stage">
+  <div class="menu-top-logo">
+    <div class="logo-lg">
+      <img src="{{ url_for('static', filename='vault.png') }}" alt="LedgerFlow Vault" class="vault-img">
+    </div>
+    <img src="{{ url_for('static', filename='wordmark.png') }}" alt="LedgerFlow" class="wordmark-img wordmark-lg">
+  </div>
+
+  <div class="menu-grid">
+    <a href="{{ url_for('received') }}" class="menu-card">
+      <h3>Received Money</h3>
+      <p>Record money gathered, salary, or pocket money.</p>
+    </a>
+    <a href="{{ url_for('add_expense') }}" class="menu-card">
+      <h3>Add Expense</h3>
+      <p>Log daily spending with date and category.</p>
+    </a>
+    <a href="{{ url_for('ledger') }}" class="menu-card">
+      <h3>Daily Ledger</h3>
+      <p>View and filter all your day-by-day entries.</p>
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="menu-card">
+      <h3>Dashboard</h3>
+      <p>See your balance, charts, and export CSV.</p>
+    </a>
+  </div>
+
+  <div class="balance-pill">
+    <span>Received: {{ total_received|inr }}</span>
+    <span>Spent: {{ total_spent|inr }}</span>
+    <span>Balance: {{ balance|inr }}</span>
+  </div>
+</section>
+{% endblock %}

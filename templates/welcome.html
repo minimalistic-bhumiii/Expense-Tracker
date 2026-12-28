@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block shell %}
+<div class="top-brand-bar">
+  <div class="logo-md">
+    <img src="{{ url_for('static', filename='vault.png') }}" alt="LedgerFlow Vault" class="vault-img">
+  </div>
+  <img src="{{ url_for('static', filename='wordmark.png') }}" alt="LedgerFlow" class="wordmark-img wordmark-sm">
+</div>
+
+<section class="center-stage">
+  <h1 class="welcome-heading">Welcome, {{ user_name }}</h1>
+  <p class="welcome-intro">Let's get started to manage your expenses, track your funds, and stay on top of your daily spending.</p>
+  <a href="{{ url_for('menu') }}" class="btn-beige">Continue &rarr;</a>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block shell %}
+<div id="stickyBrand" class="sticky-top-brand">
+  <div class="logo-md">
+    <img src="{{ url_for('static', filename='vault.png') }}" alt="LedgerFlow Vault" class="vault-img">
+  </div>
+  <img src="{{ url_for('static', filename='wordmark.png') }}" alt="LedgerFlow" class="wordmark-img wordmark-sm">
+</div>
+
+<section id="heroBox" class="landing-hero">
+  <div class="hero-brand-row">
+    <div class="logo-lg">
+      <img src="{{ url_for('static', filename='vault.png') }}" alt="LedgerFlow Vault" class="vault-img">
+    </div>
+    <img src="{{ url_for('static', filename='wordmark.png') }}" alt="LedgerFlow" class="wordmark-img wordmark-lg">
+  </div>
+
+  <p class="hero-intro">
+    Your personal financial vault crafted to track every received money,<br>
+    organize your daily expenses effortlessly, and keep your real-time balance clear at glance.
+  </p>
+
+  <div class="scroll-cue">Scroll down to get started &darr;</div>
+</section>
+
+<section class="name-section">
+  <div id="nameCard" class="name-card">
+    <h2>What should we call you?</h2>
+    <form method="POST" action="{{ url_for('set_name') }}">
+      <div class="field">
+        <input type="text" name="user_name" value="{{ saved_name }}" placeholder="Enter your name" class="form-input" required>
+      </div>
+      <button type="submit" class="btn-beige" style="width:100%;">Submit</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  const sticky = document.getElementById("stickyBrand");
+  const hero = document.getElementById("heroBox");
+  const card = document.getElementById("nameCard");
+
+  window.addEventListener("scroll", function () {
+    if (window.scrollY > 120) {
+      sticky.classList.add("show");
+      hero.classList.add("faded");
+    } else {
+      sticky.classList.remove("show");
+      hero.classList.remove("faded");
+    }
+  });
+
+  const observer = new IntersectionObserver(function (entries) {
+    if (entries[0].isIntersecting) {
+      card.classList.add("visible");
+    }
+  }, { threshold: 0.2 });
+  observer.observe(card);
+</script>
+{% endblock %}

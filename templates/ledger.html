@@ -1,0 +1,64 @@
+{% extends "workspace.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Daily Ledger</h1>
+    <p class="page-subtitle">Your saved expenses grouped day by day</p>
+  </div>
+</div>
+
+<form method="GET" class="filter-bar">
+  <select name="month" class="form-input" onchange="this.form.submit()">
+    <option value="all" {{ 'selected' if selected_month == 'all' }}>All months</option>
+    {% for m in months %}
+      <option value="{{ m.value }}" {{ 'selected' if selected_month == m.value }}>{{ m.label }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="category" class="form-input" onchange="this.form.submit()">
+    <option value="all" {{ 'selected' if selected_category == 'all' }}>All categories</option>
+    {% for c in categories %}
+      <option value="{{ c }}" {{ 'selected' if selected_category == c }}>{{ c }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+{% if not grouped_days %}
+  <div class="empty-box">No expenses found yet.</div>
+{% endif %}
+
+{% for day in grouped_days %}
+  <div class="day-card">
+    <div class="day-header">
+      <strong>{{ day.date_label }}</strong>
+      <span style="color:var(--muted);">{{ day.weekday }}</span>
+    </div>
+
+    {% for item in day["items"] %}
+      <div class="row-item">
+        <div>
+          <span>{{ item.title }}</span>
+          <span class="badge" data-color="{{ category_colors.get(item.category, '#EFE6D8') }}">{{ item.category }}</span>
+        </div>
+        <div class="row-right">
+          <strong>{{ item.amount|inr }}</strong>
+          <form method="POST" action="{{ url_for('delete_expense', expense_id=item.id) }}">
+            <button type="submit" class="del-btn">&times;</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="day-total">
+      <span>Total for the day</span>
+      <span>{{ day.total|inr }}</span>
+    </div>
+  </div>
+{% endfor %}
+
+<script>
+  document.querySelectorAll("[data-color]").forEach(function (el) {
+    el.style.backgroundColor = el.dataset.color;
+  });
+</script>
+{% endblock %}

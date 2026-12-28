@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block shell %}
+<div id="workspace" class="workspace-shell">
+  <div class="vault-anchor">
+    <button type="button" class="vault-btn logo-sm" onclick="toggleVaultSidebar()" title="Toggle menu">
+      <img src="{{ url_for('static', filename='vault.png') }}" alt="LedgerFlow Vault" class="vault-img">
+    </button>
+    <div class="vault-brand-text">
+      <img src="{{ url_for('static', filename='wordmark.png') }}" alt="LedgerFlow" class="wordmark-img wordmark-sm">
+    </div>
+  </div>
+
+  <aside class="vault-sidebar">
+    <nav class="nav-list">
+      <a href="{{ url_for('menu') }}" class="nav-item">Menu</a>
+      <a href="{{ url_for('received') }}" class="nav-item {{ 'active' if active_page == 'received' }}">Received money</a>
+      <a href="{{ url_for('add_expense') }}" class="nav-item {{ 'active' if active_page == 'add' }}">Add expense</a>
+      <a href="{{ url_for('ledger') }}" class="nav-item {{ 'active' if active_page == 'ledger' }}">Daily ledger</a>
+      <a href="{{ url_for('dashboard') }}" class="nav-item {{ 'active' if active_page == 'dashboard' }}">Dashboard</a>
+    </nav>
+  </aside>
+
+  <main class="workspace-main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script>
+  function toggleVaultSidebar() {
+    document.getElementById("workspace").classList.toggle("sidebar-open");
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "workspace.html" %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Your overall balance &amp; spending charts</p>
+  </div>
+  <a href="{{ url_for('export_csv') }}" class="btn-beige">Export CSV</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Received</div>
+    <div class="stat-value">{{ total_received|inr }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Spent</div>
+    <div class="stat-value">{{ total_spent|inr }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Balance Left</div>
+    <div class="stat-value">{{ balance|inr }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Top Category</div>
+    <div class="stat-value">{{ top_category }}</div>
+  </div>
+</div>
+
+<div class="budget-card">
+  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+    <span>Received Money Used ({{ "%.1f"|format(raw_pct) }}%)</span>
+    <span>Avg per day: {{ per_day|inr }}</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill {{ 'over' if over_budget }}" data-width="{{ pct }}"></div>
+  </div>
+</div>
+
+{% if has_data %}
+  <div class="charts-grid">
+    <div class="panel-card">
+      <div class="panel-title">Spending by Category</div>
+      <div class="donut-wrap">
+        <div class="donut-box"><canvas id="donutChart"></canvas></div>
+        <div class="legend-list">
+          {% for c in cat_breakdown %}
+            <div class="legend-item">
+              <div class="legend-left">
+                <span class="dot" data-color="{{ c.color }}"></span>
+                <span>{{ c.category }}</span>
+              </div>
+              <div><strong>{{ c.total|inr }}</strong> <small>({{ c.share }}%)</small></div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">Recent Daily Spend</div>
+      <div class="bar-box"><canvas id="barChart"></canvas></div>
+    </div>
+  </div>
+
+  <textarea id="chartData" hidden>{{ {
+    "donutLabels": cat_breakdown|map(attribute='category')|list,
+    "donutValues": cat_breakdown|map(attribute='total')|list,
+    "donutColors": cat_breakdown|map(attribute='color')|list,
+    "barLabels": bar_labels,
+    "barValues": bar_values
+  }|tojson }}</textarea>
+{% else %}
+  <div class="empty-box">Add some expenses to see your charts here!</div>
+{% endif %}
+
+<script>
+  document.querySelectorAll("[data-width]").forEach(function (el) {
+    el.style.width = el.dataset.width + "%";
+  });
+  document.querySelectorAll("[data-color]").forEach(function (el) {
+    el.style.backgroundColor = el.dataset.color;
+  });
+
+  const chartBox = document.getElementById("chartData");
+  if (chartBox) {
+    const data = JSON.parse(chartBox.value);
+
+    new Chart(document.getElementById("donutChart"), {
+      type: "doughnut",
+      data: {
+        labels: data.donutLabels,
+        datasets: [{
+          data: data.donutValues,
+          backgroundColor: data.donutColors,
+          borderColor: "#9FA99D",
+          borderWidth: 1
+        }]
+      },
+      options: { cutout: "65%", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById("barChart"), {
+      type: "bar",
+      data: {
+        labels: data.barLabels,
+        datasets: [{
+          data: data.barValues,
+          backgroundColor: "#DEC4A4",
+          borderColor: "#B3936E",
+          borderWidth: 1,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#5C1424" } },
+          y: { beginAtZero: true, grid: { color: "rgba(92,20,36,0.1)" }, ticks: { color: "#5C1424" } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}
